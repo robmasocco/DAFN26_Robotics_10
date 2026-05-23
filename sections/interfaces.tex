@@ -4,15 +4,17 @@
 
 % ### Common interfaces ###
 \section{Common interfaces}
+\graphicspath{{figs/section2/}}
 
 % --- Common interfaces ---
 \begin{frame}{Common interfaces}
+  \justifying
 	A standard ROS 2 installation offers many \textbg{interface packages} (\emph{i.e.}, messages), to provide \textbg{standard data types} to communicate sensor measurements and related data.\\
 	\bigskip
 	The most important are:
 	\begin{itemize}
 		\item \texttt{sensor\_msgs}, for \textbg{sensor measurements};
-		\item \texttt{geometry\_msgs}, for \textbg{geometric data};
+		\item \texttt{geometry\_msgs}, for \textbg{geometric mathematical objects};
 		\item \texttt{nav\_msgs}, for \textbg{navigation data}.
 	\end{itemize}
 	\medskip
@@ -23,6 +25,7 @@
 
 % --- sensor_msgs ---
 \begin{frame}{\texttt{sensor\_msgs}}{Common interfaces for sensors}
+  \justifying
 	\begin{itemize}
 		\item \texttt{Imu}
 		\item \texttt{JointState}
@@ -38,6 +41,7 @@
 
 % --- geometry_msgs ---
 \begin{frame}{\texttt{geometry\_msgs}}{Common interfaces for algebraic data}
+  \justifying
   \begin{itemize}
     \item \texttt{Vector3Stamped}
     \item \texttt{QuaternionStamped}
@@ -51,8 +55,19 @@
 
 % --- nav_msgs ---
 \begin{frame}{\texttt{nav\_msgs}}{Common interfaces for navigation data}
+  \justifying
   \begin{itemize}
-    \item \texttt{Odometry} (\texttt{Header}, body (child) frame ID, \texttt{PoseWithCovariance}, \texttt{TwistWithCovariance})
+    \item \texttt{Odometry}
+      \begin{itemize}
+        \item \texttt{std\_msgs/Header}
+          \begin{itemize}
+            \item \texttt{frame\_id} (\emph{i.e.}, fixed frame)
+            \item \texttt{stamp}
+          \end{itemize}
+        \item \texttt{child\_frame\_id} (\emph{i.e.}, body frame)
+        \item \texttt{PoseWithCovariance}
+        \item \texttt{TwistWithCovariance}
+      \end{itemize}
     \item \texttt{Path}
     \item \texttt{OccupancyGrid}
     \item ...

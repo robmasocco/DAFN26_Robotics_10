@@ -4,11 +4,13 @@
 
 % ### The Extended Kalman Filter ###
 \section{The Extended Kalman Filter}
+\graphicspath{{figs/section4/}}
 
 % --- Odometric reconstruction ---
 \begin{frame}{Odometric reconstruction}{An elementary sensor fusion technique}
+  \justifying
   \visible<1->{
-    Suppose you have a robot equipped with $m$ \textbg{sensors} producing \textbg{measurements} $q_i$, $i = 1,\dotsc,m$, and a \textbg{motion model} that predicts the \textbg{state} of the robot $x_k$ at time $k$ given the state $x_{k-1}$ at time $k-1$ and the control input $u_k$ applied to the robot.\\
+    Suppose you have a robot equipped with $m$ \textbg{sensors} producing \textbg{measurements} $q_i$, $i = 1,\dotsc,m$, and a \textbg{motion model} that predicts the \textbg{state} of the robot $x_k$ at time $k$ as $\hat{x}_k$, given the state $x_{k-1}$ at time $k-1$ and the control input $u_k$ applied to the robot.\\
     \bigskip
     You can use these data to perform an \textbg{odometric reconstruction}: integrating the motion model with sensor data and the \textbg{estimated state} of the robot.
   }
@@ -16,7 +18,7 @@
     \bigskip
     \begin{alertblock}{}
       \centering
-      \textbr{Measurements are affected by noise, that this technique does not account for.}
+      \textbr{Measurements are affected by noise that this technique does not account for.}
     \end{alertblock}
     Noise may even be due to \textbg{physical phenomena} like slippage, vibrations, or sensor faults.
   }
@@ -24,6 +26,7 @@
 
 % --- Modelling noise ---
 \begin{frame}{Modelling noise}{Gaussian random variables}
+  \justifying
   Suppose that $m=2$. At any given time, the \textbg{measurement} of a quantity $x$ can be modeled as a \textbg{Gaussian random variable} centered around the \textbg{true value} of $x$ with a certain \textbg{standard deviation}:
   \begin{itemize}
     \item $q_1 \sim \mathcal{N}(x,\sigma_1^2)\,$;
@@ -33,11 +36,12 @@
   These assumptions are reasonable because:
   \begin{itemize}
     \item of well-known results, \emph{e.g.}, the Central Limit Theorem;
-    \item the \textbg{average} is the real value of $x$ if we rule out \textbg{systematic errors} by, \emph{e.g.}, calibrating the sensor;
+    \item the \textbg{average} is the real value of $x$ if we \textbg{rule out systematic errors} by, \emph{e.g.}, \textbg{calibrating} the sensor;
     \item the \textbg{variance} models the \textbg{dispersion} of the measurements around the central value.
   \end{itemize}
 \end{frame}
 \begin{frame}{Modelling noise}{Gaussian random variables}
+  \justifying
   Note that, by relying on \textbg{independence}, \textbg{Bayes' theorem}, and the \textbg{properties} of the Gaussian distribution:
   \begin{itemize}
     \item $q_1 \sim \mathcal{N}(x,\sigma_1^2) \Rightarrow x \sim \mathcal{N}(q_1,\sigma_1^2)\,$;
@@ -46,16 +50,18 @@
   \emph{i.e.}, $x$ \textbg{is also a Gaussian random variable} centered around a measurement.
 \end{frame}
 \begin{frame}{Modelling noise}{Combining variables}
+  \justifying
   \textbg{A priori}, and in particular before getting any measurements, we can \textbg{assume that $x$ has a uniform distribution}, making $p(x)$ \textbg{independent} from both $p(q_1)$ and $p(q_2)$.\\
   \bigskip
   Relying on the same previous results, we can \textbg{combine the two measurements} $q_1$ and $q_2$ to obtain a \textbg{better estimate} of $x$, as $x \sim \mathcal{N}(q,\sigma^2)$, where:
   \begin{itemize}
-    \item $q = \frac{\sigma_2^2 q_1 + \sigma_1^2 q_2}{\sigma_1^2 + \sigma_2^2}\,$;
-    \item $\sigma^2 = \frac{\sigma_1^2 \sigma_2^2}{\sigma_1^2 + \sigma_2^2}\,$;
+    \item $q = \frac{\sigma_2^2 q_1 + \sigma_1^2 q_2}{\sigma_1^2 + \sigma_2^2}\,$ (the combined average measurement);
+    \item $\sigma^2 = \frac{\sigma_1^2 \sigma_2^2}{\sigma_1^2 + \sigma_2^2}\,$ (the variance of the combined measurement);
   \end{itemize}
   \emph{i.e.}, $x$ is a new Gaussian random variable centered around a \textbg{weighted average} of the measurements, with a \textbg{variance} that decreases as the \textbg{uncertainty} of the measurements decreases.
 \end{frame}
 \begin{frame}{Modelling noise}{Combining variables}
+  \justifying
   To see this, start from using \textbg{independence} to see what it means to get $q_1$ and $q_2$:
   \begin{equation*}
     p((q_1,q_2)|x) = p(q_1|x)p(q_2|x) = \dotsc = \eta e^{-\frac{(x-q)^2}{2\sigma^2}}\,,
@@ -76,18 +82,25 @@
 
 % --- Combining two measurements ---
 \begin{frame}{Combining two measurements}{Step by step}
-  Suppose you have to update an \textbg{estimate} $\hat{x}$ of a quantity $x$ and its \textbg{variance} $\Sigma^2$ with two measurements $q_1$ and $q_2$:
+  \justifying
+  Suppose you have to update both an \textbg{estimate} $\hat{x}$ of a quantity $x$ and its \textbg{variance} $\Sigma^2$ with two measurements $q_1$ and $q_2$.
   \begin{enumerate}
-    \item Measurement $q_1$ arrives: $\hat{x}_1 = q_1$, $\Sigma_1^2=\sigma_1^2$.
-    \item Measurement $q_2$ arrives.
-    \item $\hat{x}_{1,2} = \frac{\Sigma_1^2 q_2 + \sigma_2^2 \hat{x}_1}{\Sigma_1^2 + \sigma_2^2} = \hat{x}_1 + \frac{\Sigma_1^2}{\Sigma_1^2+\sigma_2^2}(q_2 - \hat{x}_1)\,$.
-    \item $\Sigma_{1,2}^2 = \frac{\Sigma_1^2 \sigma_2^2}{\Sigma_1^2 + \sigma_2^2} = (1-\frac{\Sigma_1^2}{\Sigma_1^2+\sigma_2^2})\Sigma_1^2\,$.
+    \item You take measurement $q_1$.
+      \begin{itemize}
+        \item $\hat{x}_1 = q_1$, $\Sigma_1^2=\sigma_1^2$.
+      \end{itemize}
+    \item You take measurement $q_2$.
+      \begin{itemize}
+        \item $\hat{x}_{1,2} = \frac{\Sigma_1^2 q_2 + \sigma_2^2 \hat{x}_1}{\Sigma_1^2 + \sigma_2^2} = \hat{x}_1 + \frac{\Sigma_1^2}{\Sigma_1^2+\sigma_2^2}(q_2 - \hat{x}_1)\,$.
+        \item $\Sigma_{1,2}^2 = \frac{\Sigma_1^2 \sigma_2^2}{\Sigma_1^2 + \sigma_2^2} = (1-\frac{\Sigma_1^2}{\Sigma_1^2+\sigma_2^2})\Sigma_1^2\,$.
+      \end{itemize}
   \end{enumerate}
 \end{frame}
 
 % --- Combining many measurements ---
 \begin{frame}{Combining many measurements}{The first innovation}
-  Suppose now that you can receive $m$ measurements in \textbg{subsequent steps}. Then:
+  \justifying
+  Suppose now that you receive measurements in \textbg{subsequent steps}. Then
   \begin{equation}
     \hat{x}_{k+1} = \hat{x}_k + V_{k+1}(q_{k+1} - \hat{x}_k)\,,
   \end{equation}
@@ -104,7 +117,8 @@
 
 % --- Kalman filter ---
 \begin{frame}{Kalman filter}{The scalar case}
-  Suppose you have a \textbg{dynamic system} with a \textbg{discrete-time model}:
+  \justifying
+  Suppose you have a \textbg{dynamic system} with the \textbg{discrete-time model}
   \begin{equation}
     x_{k+1} = ax_k + bu_k + \omega_k\,,
   \end{equation}
@@ -115,8 +129,9 @@
   where $\nu_k \sim \mathcal{N}(0,\sigma_{\nu}^2)$ is the \textbg{noise}.
 \end{frame}
 \begin{frame}{Kalman filter}{The scalar case}
+  \justifying
   Initialize the \textbg{estimate} as $\hat{x}_0$ ($0$ is mostly fine) and the \textbg{covariance} as $P_0$ (a rough estimate of the uncertainty).\\
-  Then, relying on the same properties as the previous cases:
+  Then, relying on the same properties as the previous cases,
   \begin{subequations}
     \begin{align}
       \hat{x}_{k+1}^{-} &= a\hat{x}_k + bu_k\,,\label{eq:predictionx}\\
@@ -129,20 +144,26 @@
   \eqref{eq:predictionx}-\eqref{eq:predictioncov} compose the \textbg{prediction step} of the \textbg{a priori estimate}, \eqref{eq:kalmangain} is the \textbg{Kalman gain}, and \eqref{eq:innovx}-\eqref{eq:innovcov} are the \textbg{correction step}, applying the \textbg{innovation term} to compute the \textbg{a posteriori estimate}.
 \end{frame}
 \begin{frame}{Kalman filter}{The vectorial case}
+  \justifying
   The \textbg{vectorial case} is a \textbg{generalization} of the scalar case, using \textbg{vectors} and \textbg{covariance matrices}.\\
-  Suppose that now you have this model:
+  Suppose that now you have the model
   \begin{equation}
     x_{k+1} = Ax_k + Bu_k + \omega_k\,,
   \end{equation}
-  where $A$ and $B$ are \textbg{matrices}, $\omega_k \sim \mathcal{N}(0,Q_{\omega})$, and the \textbg{measurement} is:
+  where $A$ and $B$ are \textbg{matrices}, $\omega_k \sim \mathcal{N}(0,Q_{\omega})$, and the \textbg{measurement} is
   \begin{equation}
     z_k = Cx_k + \nu_k\,,
   \end{equation}
   where $\nu_k \sim \mathcal{N}(0,Q_{\nu})$.\\
   $Q_\omega$, $Q_\nu$ are the \textbg{covariance matrices} of the noises: this notation assumes that they are \textbg{constant} but in case they are \textbg{time-varying}, the following would work in the same way.
+  \begin{block}{}
+    \centering
+    \textbf{In ROS, covariance matrices always go with measurements and geometric data.}
+  \end{block}
 \end{frame}
 \begin{frame}{Kalman filter}{The vectorial case}
-  By applying the same reasoning as before, with appropriate algebraic manipulations:
+  \justifying
+  By applying the same reasoning as before, with appropriate algebraic manipulations,
   \begin{subequations}
     \begin{align}
       \hat{x}_{k+1}^{-} &= A\hat{x}_k + Bu_k\,,\label{eq:predictionxvec}\\
@@ -153,12 +174,14 @@
     \end{align}
   \end{subequations}
   where $I$ is the identity matrix.\\
+  \bigskip
   The idea behind this is still the \textbg{combination of Gaussian random variables}.
 \end{frame}
 
 % --- Extended Kalman Filter ---
 \begin{frame}{Extended Kalman Filter}{The nonlinear case}
-  Suppose you have a \textbg{nonlinear model}:
+  \justifying
+  Suppose you have a \textbg{nonlinear model}
   \begin{subequations}
     \begin{align}
       x_{k+1} &= f(x_k,u_k,\omega_k)\,,\\
@@ -166,12 +189,14 @@
     \end{align}
   \end{subequations}
   with noises as random variables as before.\\
+  \medskip
   In this case, we can resort to a \textbg{linearization} to \textbg{reapply the same reasoning}, but we lose \textbg{convergence properties}.\\
   Nonetheless, the \textbg{Extended Kalman Filter} (EKF) is a \textbg{widely used} heuristic state estimation technique, achieving \textbg{good results} in many practical scenarios.
 \end{frame}
 \begin{frame}{Extended Kalman Filter}{The linearization}
+  \justifying
   Consider two subsequent time instants $k$ and $k+1$.\\
-  Given the \textbg{current estimate} $\hat{x}_k$ at time $k$ and the \textbg{prediction} $\hat{x}_{k+1}^{-}$ at time $k+1$, we can write:
+  Given the \textbg{current estimate} $\hat{x}_k$ at time $k$ and the \textbg{prediction} $\hat{x}_{k+1}^{-}$ at time $k+1$, we can write
   \begin{subequations}
     \begin{align}
       f(x_k,u_k,\omega_k) &= {\color{red}f(\hat{x}_k,u_k,0)} + {\color{red}F_k}(x_k - {\color{red}\hat{x}_k}) + W_k\omega_k + o(\|x_k - \hat{x}_k\|)\,,\label{eq:flin}\\
@@ -179,7 +204,7 @@
     \end{align}
   \end{subequations}
   where $F=\partial f/\partial x$, $W=\partial f/\partial \omega$, $H=\partial h/\partial x$, and $L=\partial h/\partial \nu$ are Jacobian matrices, which we evaluate at appropriate times.\\
-  Taking \eqref{eq:flin}-\eqref{eq:hlin} as exact and rearranging known terms, these lead to:
+  Taking \eqref{eq:flin}-\eqref{eq:hlin} as exact and rearranging known terms yields
   \begin{subequations}
     \begin{align}
       x_{k+1} &= F_k x_k + {\color{red}f_0(\hat{x}_k,u_k)} + W_k\omega_k\,,\\
@@ -189,7 +214,8 @@
   which is easier to manage, both in terms of algebra and \textbg{computational complexity}.
 \end{frame}
 \begin{frame}{Extended Kalman Filter}{The equations}
-  By applying the same reasoning as before, with appropriate algebraic manipulations:
+  \justifying
+  By applying the same reasoning as before, with appropriate algebraic manipulations,
   \begin{subequations}
     \begin{align}
       \hat{x}_{k+1}^{-} &= f(\hat{x}_k,u_k,0)\,,\\
@@ -199,11 +225,12 @@
       P_{k+1} &= (I - K_{k+1}H_{k+1})P_{k+1}^{-}\,.
     \end{align}
   \end{subequations}
-  It is a \textbg{good compromise} between \textbg{accuracy} and \textbg{computational complexity}.
+  It is a \textbg{good compromise} between \textbg{precision} and \textbg{computational complexity}.
 \end{frame}
 
 % --- Beyond EKF ---
 \begin{frame}{Beyond EKF}{The art of filtering}
+  \justifying
   The Kalman Filter and the Extended Kalman Filter gave birth to an entire \textbg{family of algorithms} for \textbg{state estimation}, \textbg{sensor fusion}, and ultimately \textbg{localization}.\\
   Some notable examples among the many ones:
   \begin{itemize}
@@ -216,32 +243,34 @@
 \end{frame}
 
 % --- robot_localization ---
-\begin{frame}{robot\_localization}{An EKF for ROS 2}
+\begin{frame}{robot\_localization}{A Kalman Filter suite for ROS 2}
+  \justifying
   One of the very first packages developed for ROS, and one of the first \href{https://github.com/cra-ros-pkg/robot_localization}{\color{blue}\underline{\textbf{community projects}}}.\\
-  \medskip
+  \bigskip
   It is a flexible and powerful \textbg{EKF implementation inside a ROS 2 node}, featuring:
   \begin{itemize}
-    \item support for a wide range of \textbg{sensor types} using \textbg{standard interfaces};
+    \item support for a \textbg{wide range of sensor types} using \textbg{standard interfaces};
     \item \textbg{multi-rate} sensor fusion algorithm, with customizable publication rate;
     \item automatic \textbg{sensor data frame conversion} using tf2;
     \item real-time \textbg{tf2 broadcasting};
-    \item support for both \textbg{local} and \textbg{global data} with \textbg{two chained instances}.
+    \item support for both \textbg{local and global data} with \textbg{two chained instances}.
   \end{itemize}
+  \bigskip
+  Works on almost any platform, its mathematical model is that of a \textbg{material point with 15 states} that has 6 DoF in 3D space.
 \end{frame}
 \begin{frame}{robot\_localization}{Global localization}
-  When both local (\emph{i.e.}, w.r.t. the starting point) and global (\emph{i.e.}, w.r.t. the world origin) localization data is available, \texttt{robot\_localization} can be used to \textbg{fuse} them, \textbg{compensating odometry drift}.\\
+  \justifying
+  When both local (\emph{i.e.}, w.r.t. the starting point) and global (\emph{i.e.}, w.r.t. the world origin) data is available, \texttt{robot\_localization} can be used to \textbg{fuse} them, \textbg{compensating odometry drift}.\\
   \bigskip
   \textbg{Two instances} of the node must be active: a \textbg{local} one and a \textbg{global} one.
   \begin{description}
-    \item[\textbg{Local:}] works in the local \textbg{odom frame}, fusing \textbg{odometry} and other \textbg{inertial data} expressed in body frame; publishes the local pose and tf.
-    \item[\textbg{Global:}] works in the global \textbg{world frame}, fusing \textbg{the same data as the local instance plus global localization data} (e.g., GPS, LiDAR, SLAM); publishes the global pose and tf, and \textbg{broadcasts the world $\rightarrow$ odom tf}, allowing to:
-    \begin{itemize}
-      \item correct all local globalization data \textbg{without resetting the state of the local systems};
-      \item transform all \textbg{data expressed in the local frame} (\emph{e.g.}, point clouds generated by tracking cameras) \textbg{compensating odometry drift.}
-    \end{itemize}
+    \item[\textbg{Local:}] works in the \textbg{local frame}, fusing \textbg{odometry} and other \textbg{inertial data} expressed in body frame; publishes the local pose and tf.
+    \item[\textbg{Global:}] works in the global \textbg{world frame}, fusing \textbg{the same data as the local instance plus global data} (e.g., pose from GPS or SLAM); publishes the global pose and tf, and \textbg{broadcasts the world $\rightarrow$ odom tf}, allowing to \textbg{correct all local data without resetting the state of the local instance}.
   \end{description}
+  \bigskip
+  If the \textbg{global} one \textbg{goes down} (\emph{e.g.}, GNSS signal is lost due to entering a tunnel), the \textbg{local} one \textbg{continues to function} and the robot maintains an updated estimate of its state; if global measurements resume, \textbg{filters will converge} to the correct estimates.
 \end{frame}
 \begin{frame}{robot\_localization}{Global localization example: visual odometry and Visual SLAM}
   \centering
-	\movie[width=.8\textwidth, height=.82\textheight, poster, autostart]{}{phd23_orb2-global-cut.mp4}
+	\movie[width=.8\textwidth, height=.82\textheight, poster, autostart, showcontrols=true]{}{dafn26-10_orb2_ekfs_2x.mp4}
 \end{frame}
