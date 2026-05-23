@@ -1,0 +1,90 @@
+% DAFN26 - Robotics - Lecture 10
+% Roberto Masocco <roberto.masocco@uniroma2.it>
+% May 23, 2026
+
+\documentclass[aspectratio=169]{beamer}
+
+% Slides layout
+\usepackage[
+    title={Localization and mapping},
+    subtitle={From EKF to SLAM},
+    event={DAFN},
+    author={Roberto Masocco},
+    longauthor={Roberto Masocco},
+    email={roberto.masocco@uniroma2.it},
+    institute={Tor Vergata},
+    longinstitute={University of Rome Tor Vergata},
+    department={Department of Civil Engineering and Computer Science Engineering},
+    researchgroup={},
+    date={May 27, 2026}
+]{utvengbeamer}
+
+% Code listings settings
+\usepackage[nomath]{lmodern}
+\definecolor{codegreen}{rgb}{0 0.5 0}
+\definecolor{codered}{rgb}{1 0 0}
+\definecolor{codeocher}{rgb}{0.8 0.47 0.13}
+\usepackage{listings}
+\lstdefinestyle{codebeamer}{
+    basicstyle=\ttfamily\small,
+    commentstyle=\color{codegreen},
+    breakatwhitespace=false,
+    captionpos=b,
+    frame=lines,
+    keepspaces=true,
+    keywordstyle=\color{codered}\bfseries,
+    numbers=left,
+    numbersep=5pt,
+    numberstyle=\footnotesize,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    stringstyle=\color{codeocher},
+    tabsize=2
+}
+\lstset{style=codebeamer}
+\lstdefinelanguage{Dockerfile}{
+  alsoletter={[, ], _, /},
+  morecomment=[l][\color{codegreen}]{\#},
+  morekeywords={FROM, RUN, ADD, COPY, LABEL, ENV, ARG, CMD}
+}
+\lstdefinelanguage{compose}{
+  alsoletter={:, -, /},
+  morecomment=[l][\color{codegreen}]{\#},
+  morekeywords={services:, build:, context:, network_mode:, args:, environment:, command:, volumes:, image:, -}
+}
+
+\usepackage{multimedia}
+\usepackage{hyperref}
+\usepackage{wasysym}
+
+\begin{document}
+
+% --- Title page ---
+\frame{\titlepage}
+
+% --- Table of contents ---
+\begin{frame}
+	\frametitle{Roadmap}
+	\tableofcontents
+\end{frame}
+
+% --- Section 1 ---
+\input{sections/perception}
+
+% --- Section 2 ---
+\input{sections/interfaces}
+
+% --- Section 3 ---
+\input{sections/tf2}
+
+% --- Section 4 ---
+\input{sections/ekf}
+
+% --- Section 5 ---
+\input{sections/mapping}
+
+% --- Section 6 ---
+\input{sections/slam}
+
+\end{document}
