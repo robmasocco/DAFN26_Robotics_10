@@ -122,7 +122,7 @@
   \begin{equation}
     x_{k+1} = ax_k + bu_k + \omega_k\,,
   \end{equation}
-  with $\omega_k \sim \mathcal{N}(0,\sigma_{\omega}^2)$, and \textbg{measurements that depend on the state}:
+  where $\omega_k \sim \mathcal{N}(0,\sigma_{\omega}^2)$ is the \textbg{process noise}, and \textbg{measurements depend on the state} as in
   \begin{equation}
     z_k = cx_k + \nu_k\,,
   \end{equation}
@@ -183,9 +183,10 @@
   \justifying
   Suppose you have a \textbg{nonlinear model}
   \begin{subequations}
+    \label{eq:nonlinmod}
     \begin{align}
-      x_{k+1} &= f(x_k,u_k,\omega_k)\,,\\
-      z_k &= h(x_k,\nu_k)\,,
+      x_{k+1} &= f(x_k,u_k,\omega_k)\,,\label{eq:nonlinmod-state}\\
+      z_k &= h(x_k,\nu_k)\,,\label{eq:nonlinmod-meas}
     \end{align}
   \end{subequations}
   with noises as random variables as before.\\
@@ -196,7 +197,7 @@
 \begin{frame}{Extended Kalman Filter}{The linearization}
   \justifying
   Consider two subsequent time instants $k$ and $k+1$.\\
-  Given the \textbg{current estimate} $\hat{x}_k$ at time $k$ and the \textbg{prediction} $\hat{x}_{k+1}^{-}$ at time $k+1$, we can write
+  Given the \textbg{estimate} $\hat{x}_k$ at time $k$ and the \textbg{prediction} $\hat{x}_{k+1}^{-}$ at time $k+1$, we can \textbg{linearize \eqref{eq:nonlinmod-state} at the estimate and \eqref{eq:nonlinmod-meas} at the prediction}, yielding
   \begin{subequations}
     \begin{align}
       f(x_k,u_k,\omega_k) &= {\color{red}f(\hat{x}_k,u_k,0)} + {\color{red}F_k}(x_k - {\color{red}\hat{x}_k}) + W_k\omega_k + o(\|x_k - \hat{x}_k\|)\,,\label{eq:flin}\\
@@ -204,7 +205,7 @@
     \end{align}
   \end{subequations}
   where $F=\partial f/\partial x$, $W=\partial f/\partial \omega$, $H=\partial h/\partial x$, and $L=\partial h/\partial \nu$ are Jacobian matrices, which we evaluate at appropriate times.\\
-  Taking \eqref{eq:flin}-\eqref{eq:hlin} as exact and rearranging known terms yields
+  Taking \eqref{eq:flin}-\eqref{eq:hlin} as exact and rearranging \textbg{known terms} yields
   \begin{subequations}
     \begin{align}
       x_{k+1} &= F_k x_k + {\color{red}f_0(\hat{x}_k,u_k)} + W_k\omega_k\,,\\
@@ -247,6 +248,8 @@
   \justifying
   One of the very first packages developed for ROS, and one of the first \href{https://github.com/cra-ros-pkg/robot_localization}{\color{blue}\underline{\textbf{community projects}}}.\\
   \bigskip
+  Works on almost any platform, its mathematical model is that of a \textbg{material point with 15 states} that has 6 DoF in 3D space.\\
+  \bigskip
   It is a flexible and powerful \textbg{EKF implementation inside a ROS 2 node}, featuring:
   \begin{itemize}
     \item support for a \textbg{wide range of sensor types} using \textbg{standard interfaces};
@@ -255,8 +258,6 @@
     \item real-time \textbg{tf2 broadcasting};
     \item support for both \textbg{local and global data} with \textbg{two chained instances}.
   \end{itemize}
-  \bigskip
-  Works on almost any platform, its mathematical model is that of a \textbg{material point with 15 states} that has 6 DoF in 3D space.
 \end{frame}
 \begin{frame}{robot\_localization}{Global localization}
   \justifying
@@ -265,7 +266,7 @@
   \textbg{Two instances} of the node must be active: a \textbg{local} one and a \textbg{global} one.
   \begin{description}
     \item[\textbg{Local:}] works in the \textbg{local frame}, fusing \textbg{odometry} and other \textbg{inertial data} expressed in body frame; publishes the local pose and tf.
-    \item[\textbg{Global:}] works in the global \textbg{world frame}, fusing \textbg{the same data as the local instance plus global data} (e.g., pose from GPS or SLAM); publishes the global pose and tf, and \textbg{broadcasts the world $\rightarrow$ odom tf}, allowing to \textbg{correct all local data without resetting the state of the local instance}.
+    \item[\textbg{Global:}] works in the global \textbg{world frame}, fusing \textbg{the same data as the local instance plus global data} (e.g., pose from GPS or SLAM); publishes the global pose and tf, and \textbg{broadcasts the world $\rightarrow$ local tf}, allowing to \textbg{correct all local data without resetting the state of the local instance}.
   \end{description}
   \bigskip
   If the \textbg{global} one \textbg{goes down} (\emph{e.g.}, GNSS signal is lost due to entering a tunnel), the \textbg{local} one \textbg{continues to function} and the robot maintains an updated estimate of its state; if global measurements resume, \textbg{filters will converge} to the correct estimates.
